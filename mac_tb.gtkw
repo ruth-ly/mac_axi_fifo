@@ -1,0 +1,12 @@
+[size] 1200 650
+[timestart] 0
+-14.500000 -1
+@28
+mac_tb.clk
+mac_tb.rst
+mac_tb.en
+@24
+mac_tb.a[7:0]
+mac_tb.b[7:0]
+mac_tb.dut.product[15:0]
+mac_tb.acc[31:0]
