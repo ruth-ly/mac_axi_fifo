@@ -114,8 +114,73 @@ module system_top_tb;
         end
     endtask
 
+    // +flow runs a short, annotated sequence using the same end-to-end checks.
+    // Each change of test_id starts a new region in the waveform.
+    logic [3:0] test_id;
+    task automatic flow_demo;
+        begin
+            test_id = 1; // Reset and idle
+            repeat (8) step(0, 0, 0, 1);
+            repeat (8) step(0, 0, 0);
+
+            test_id = 2; // One input, then two consecutive inputs
+            step(1, 5, 4);
+            repeat (9) step(0, 5, 4);
+            step(1, 3, 6);
+            step(1, 2, 7);
+            repeat (4) step(0, 2, 7); // Let the final word cross AXI.
+
+            test_id = 3; // Disabled MAC, but earlier results can still advance
+            repeat (16) step(0, 8, 8);
+            if (accepted != 3 || transfers != 3 || dut.u_source.acc !== 52)
+                $fatal(1, "Disabled input must not create another result");
+
+            test_id = 4; // Re-enable and observe the four display updates
+            step(1, 10, 10);
+            repeat (167) step(0, 0, 0);
+            if (displayed != 4 || last_display != 152 || !dut.fifo2_empty)
+                $fatal(1, "Display order or drain failed");
+
+            test_id = 5; // Fill both FIFOs plus the two in-flight words
+            repeat (18) step(1, 1, 1);
+            if (!dut.fifo1_full || !dut.fifo2_full || ready)
+                $fatal(1, "Expected both FIFOs full");
+
+            test_id = 6; // Hold a single input across backpressure
+            repeat (33) step(1, 7, 6);
+            if (!blocked || !stalled || accepted != 22)
+                $fatal(1, "Expected a held AXI word and blocked MAC input");
+
+            test_id = 7; // One display read releases one slot at each stage
+            repeat (3) step(1, 7, 6);
+            repeat (14) step(0, 0, 0);
+            if (accepted != 23 || dut.u_source.acc !== 212)
+                $fatal(1, "Held input was not accepted exactly once");
+
+            test_id = 8; // Reset while full, including the active conversion
+            repeat (8) step(0, 0, 0, 1);
+            repeat (8) step(0, 0, 0);
+            if (flushed != 18 || seg !== 8'hff || digit_en !== 8'hff)
+                $fatal(1, "Reset did not clear the pipeline and display");
+
+            test_id = 9; // Maximum unsigned operands after reset
+            step(1, 255, 255);
+            repeat (51) step(0, 0, 0);
+            if (last_display != 65025 || displayed != 6 || accepted != displayed + flushed)
+                $fatal(1, "Restart failed");
+            $display("PASS flow: 9 tests, %0d accepted, %0d displayed, %0d cleared by reset",
+                     accepted, displayed, flushed);
+        end
+    endtask
+
     initial begin : tests
         integer i;
+        if ($test$plusargs("flow")) begin
+            $dumpfile("flow.vcd");
+            $dumpvars(0, system_top_tb);
+            flow_demo();
+            $finish;
+        end
         $dumpfile("system_top_tb.vcd");
         $dumpvars(0, system_top_tb);
         step(0, 0, 0, 1);

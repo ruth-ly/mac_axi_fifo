@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAC to display · Waveforms</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b111b;color:#ebf2fa;font:14px system-ui,sans-serif}
+main{max-width:1750px;margin:auto;padding:18px 2.5vw}header,.tools,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:14px}h1{font-size:22px;margin:0;font-weight:600;letter-spacing:-.6px}
+#readout{font:600 18px Consolas,monospace;color:#6af2c5}small,footer{font-size:12px;color:#9eafc5}
+button{border:1px solid #36445b;background:#141e2c;color:#c9d6e6;padding:7px 11px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer}
+button:hover,button:focus-visible{border-color:#80dfd4;color:white}button[aria-pressed=true]{background:#b5f6e4;border-color:#b5f6e4;color:#0c3435;font-weight:600}
+#info{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin:13px 0 10px;color:#c2d0e3;line-height:1.5}
+#info strong{color:#f4f7fc}#plot{border:1px solid #304056;border-radius:8px;overflow:auto;background:#101927}
+svg{display:block;min-width:830px;width:100%;touch-action:pan-y}text{font:12px Consolas,monospace;fill:#d7e3f2;pointer-events:none}
+.label{font:600 11px system-ui,sans-serif;letter-spacing:.8px}.range{cursor:pointer}.range:hover{opacity:.78}
+footer{margin-top:10px;line-height:1.7}.tools{justify-content:space-between;margin-top:10px}label{cursor:pointer;white-space:nowrap}input{accent-color:#79dcc6}
+</style>
+<main>
+<header><h1>MAC → FIFO 1 → AXI4-Stream → FIFO 2 → Display</h1>
+<div><small>DISPLAY &nbsp;</small><span id="readout"></span></div></header>
+<nav aria-label="Zoom to test" id="tests"></nav>
+<div id="info"></div>
+<div id="plot"><svg id="chart" role="img" aria-label="Signal timings by stage, from MAC input to display"></svg></div>
+<div class="tools"><small>Click a test to zoom · Move over the traces to inspect · Click to lock or release · ← → step 10 ns</small>
+<label><input type="checkbox" id="detail"> More signals and display pins</label></div>
+<footer>Time in ns · Values in decimal, pin masks in hex · X = unknown · Sample TDATA at a rising clock edge with TVALID and TREADY high. Ignore FIFO data when empty.</footer>
+</main>
+<script>
+const trace = /*TRACE*/null;
+const S=trace.signals, $=id=>document.getElementById(id);
+const tests=[
+ ['Reset','Reset clears all stages. Both FIFOs start empty and the display stays blank.',45],
+ ['MAC','5 × 4 gives 20. Consecutive inputs 3 × 6 and 2 × 7 bring the sum to 38 and 52.',290],
+ ['Disable','The product is 64, but en is low. The sum holds at 52 and no extra word enters FIFO 1.',395],
+ ['Display','10 × 10 brings the sum to 152. Watch the display step through 20, 38, 52 and 152 in FIFO order.',1980],
+ ['Fill','Eighteen 1 × 1 inputs fill both FIFOs. One result is in the converter and another is pending in the MAC.',2338],
+ ['Stall','Both FIFOs are full. TREADY is low, TDATA holds at 162 and the source keeps 7 × 6 stable.',2480],
+ ['Resume','FIFO 2 reads at 2675 ns, AXI transfers at 2685 ns, then the MAC accepts 7 × 6 exactly once at 2695 ns.',2682],
+ ['Flush','Reset clears 18 outstanding results, empties both FIFOs and blanks the display.',2910],
+ ['Restart','255 × 255 gives 65025. The first result after reset reaches the display at 3355 ns.',3410]
+];
+const groups=[
+ ['01   MAC','#6dd9f2',['clk','rst','en','ready','a','b','product','acc']],
+ ['02   FIFO 1','#a698ff',['write1','count1','full1','empty1','read1']],
+ ['03   AXI  •  MASTER → SLAVE','#ffd480',['tvalid','tready','tdata']],
+ ['04   FIFO 2','#fc9e86',['write2','count2','full2','empty2','head2','read2']],
+ ['05   DISPLAY','#66e5b7',['pending','update','value','digits','seg']]
+];
+const labels={write1:'wr_valid',count1:'count',full1:'full',empty1:'empty',read1:'rd_en',tvalid:'TVALID',tready:'TREADY',tdata:'TDATA',
+write2:'wr_en',count2:'count',full2:'full',empty2:'empty',read2:'rd_en',head2:'rd_data',pending:'converting',update:'display_update',value:'display_value',digits:'digit_en'};
+const extra=['empty1','empty2','seg','digits','pending','write1'];
+const buses=['a','b','product','acc','count1','tdata','count2','head2','pending','value','digits','seg'];
+const bounds=S.test.map(e=>e[0]).concat(trace.end), left=239;
+let selected=-1, locked=false, cursor=1980, start=0, end=trace.end, width, height;
+const chart=$('chart');
+function format(key,v){
+ if(v===null)return 'X';
+ return ['seg','digits'].includes(key)?'0x'+v.toString(16).padStart(2,'0').toUpperCase():String(v);
+}
+function at(key,t){
+ const values=S[key]; let lo=0,hi=values.length;
+ while(lo+1<hi){let m=(lo+hi)>>1;if(values[m][0]<=t)lo=m;else hi=m}
+ return values[lo][1];
+}
+function scale(t){return left+(t-start)*(width-left)/(end-start)}
+function inspect(t){
+ cursor=Math.max(start,Math.min(end-1,Math.round(t)));
+ $('cursor').setAttribute('transform','translate('+scale(cursor)+' 0)');
+ $('stamp').textContent=cursor+' ns'+(locked?' •':'');
+ $('readout').textContent=at('visible',cursor)?at('value',cursor):'—';
+ for(const node of chart.querySelectorAll('[data-key]')){
+   const key=node.dataset.key;
+   node.textContent=format(key,at(key,cursor));
+ }
+}
+function show(n){
+ selected=n;locked=false;
+ start=n<0?0:bounds[n];end=n<0?trace.end:bounds[n+1];
+ cursor=n<0?1980:tests[n][2];
+ for(const btn of $('tests').children)btn.setAttribute('aria-pressed',Number(btn.dataset.test)===n);
+ $('info').innerHTML='<strong>'+start+' – '+end+' ns</strong><span>'+
+ (n<0?'Nine tests, one simulation. Select a numbered test to expand the clock cycles.':tests[n][1])+'</span>';
+ draw();
+}
+function draw(){
+ width=Math.max(830,$('plot').clientWidth);
+ const rows=groups.map(([label,color,keys])=>[label,color,keys.filter(k=>$('detail').checked||!extra.includes(k))]);
+ height=56+rows.reduce((h,g)=>h+23+g[2].length*21,0);
+ chart.setAttribute('viewBox','0 0 '+width+' '+height);
+ const parts=[];
+ const rect=(x,y,w,h,c,attr='')=>parts.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" ${attr}/>`);
+ const text=(x,y,s,attr='')=>parts.push(`<text x="${x}" y="${y}" ${attr}>${s}</text>`);
+ const path=(d,c,w=1)=>parts.push(`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`);
+ text(12,19,'TEST REGION','class="label"');text(12,43,'SIGNAL','class="label"');
+ text(left-12,43,'','id="stamp" text-anchor="end" style="fill:#fff"');
+ tests.forEach(([name],i)=>{
+   if(selected>=0 && selected!==i)return;
+   const x=scale(bounds[i]),w=scale(bounds[i+1])-x,c=['#62d7f5','#c0a1ff','#ffba83','#5ee6bc'][i%4];
+   rect(x,0,w-1,26,c,`class="range" data-region="${i}"`);
+   const title=(i+1)+' '+name;
+   text(x+w/2,17,w>title.length*7+7?title:i+1,'text-anchor="middle" style="fill:#111927;font-weight:bold"');
+   rect(x,26,w,height-26,c,'opacity=".035"');
+   path('M'+x+' 26 V'+height,c+'77');
+ });
+ const step=[5,10,20,25,50,100,200,250,500,1000].find(n=>scale(start+n)-left>=68);
+ for(let t=Math.ceil(start/step)*step;t<end;t+=step){
+   const x=scale(t);path('M'+x+' 30 V'+height,'#344257');
+   if(x<width-43)text(x+4,43,t,'style="fill:#99afc5"');
+ }
+ let y=50;
+ for(const [name,color,keys] of rows){
+   rect(0,y,width,22,'#1c2a3c');rect(0,y,4,22,color);
+   text(12,y+15,name,`class="label" style="fill:${color}"`); y+=23;
+   for(const key of keys){
+     text(12,y+15,labels[key]||key);
+     text(left-12,y+15,'',`data-key="${key}" text-anchor="end" style="fill:${color}"`);
+     path('M0 '+(y+20)+' H'+width,'#243147');
+     const values=S[key],bus=buses.includes(key);
+     let d='';
+     values.forEach(([time,v],j)=>{
+       const stop=j+1<values.length?values[j+1][0]:trace.end;
+       if(stop<=start || time>=end)return;
+       const x=scale(Math.max(start,time)),r=scale(Math.min(end,stop)),w=r-x;
+       if(w<=0)return;
+       if(bus || v===null){
+         const c=v===null?'#bb7c88':color,edge=Math.min(3,w/3);
+         const p=`M${x} ${y+10} l${edge} -8 H${r-edge} L${r} ${y+10} l-${edge} 8 H${x+edge} Z`;
+         parts.push(`<path d="${p}" stroke="${c}" fill="${c}" fill-opacity=".09" stroke-opacity=".75"/>`);
+         const s=format(key,v);
+         if(w>s.length*7+9)text((x+r)/2,y+14,s,'text-anchor="middle"');
+       }else{
+         d+=(d?'L':'M')+x+' '+(y+(v?4:17))+' H'+r;
+         if(v && key!=='clk')rect(x,y+4,w,13,color,'opacity=".12"');
+       }
+     });
+     if(d)path(d,color,1.4);
+     y+=21;
+   }
+ }
+ parts.push(`<g id="cursor" pointer-events="none"><path d="M0 26 V${height}" stroke="#f1fbff" opacity=".85" stroke-dasharray="4 3"/></g>`);
+ chart.innerHTML=parts.join('');
+ inspect(cursor);
+}
+for(let i=-1;i<tests.length;i++){
+ const btn=document.createElement('button');btn.dataset.test=i;
+ btn.textContent=i<0?'All tests':(i+1)+'  '+tests[i][0];
+ btn.onclick=()=>show(i);$('tests').append(btn);
+}
+function mouseTime(e){
+ const x=(e.clientX-chart.getBoundingClientRect().left)*width/chart.getBoundingClientRect().width;
+ return x<left?null:start+(x-left)*(end-start)/(width-left);
+}
+chart.onpointermove=e=>{const t=mouseTime(e);if(!locked&&t!==null)inspect(t)};
+chart.onclick=e=>{
+ if(e.target.dataset.region!==undefined){show(+e.target.dataset.region);return}
+ const t=mouseTime(e);if(t!==null){locked=!locked;inspect(t)}
+};
+window.onkeydown=e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+   e.preventDefault();locked=true;inspect(cursor+(e.key==='ArrowLeft'?-10:10));
+ }
+ if(e.key==='Escape')show(-1);
+};
+$('detail').onchange=draw;window.onresize=draw;show(-1);
+</script>
+</html>

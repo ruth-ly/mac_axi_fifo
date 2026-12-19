@@ -12,11 +12,13 @@ a, b -> MAC -> FIFO 1 -> AXI4-Stream master -> slave -> FIFO 2 -> decimal displa
 ## Run on Windows
 
 Put Icarus Verilog (`iverilog` and `vvp`) on PATH. GTKWave is only needed to view traces.
-Double-click **Run Waveform.bat** to compile and simulate the complete system and open its saved view.
+Double-click **Run Waveform.bat** to open the short, labeled system simulation in GTKWave.
 From PowerShell in the project directory, use these commands for the full suite, a single test, or a waveform.
 
 ```powershell
 .\scripts\run.bat all
+.\scripts\run.bat flow wave
+.\scripts\run.bat flow html
 .\scripts\run.bat mac
 .\scripts\run.bat system_top wave
 .\scripts\run.bat display_controller wave
@@ -41,7 +43,28 @@ The compiler finds modules by filename in `rtl/`. Run `vvp` inside `sim/` becaus
 write their VCDs in the current directory. Git ignores `sim/`, `*.vvp`, `*.vcd` and `*.fst`.
 Keep the source files in `rtl/`, tests in `testbench/` and GTKWave layouts in `waveforms/`.
 
-## Read the system waveform
+## Follow the labeled waveform
+
+`flow` uses the same system and checks as `system_top`, with a shorter input sequence.
+Its GTKWave view runs from the MAC operands at the top to the display pins at the bottom.
+Read the test number on `test_id`. The vertical markers mark the start of each test.
+For a clickable version, run `.\scripts\run.bat flow html` with Python 3 installed,
+then open `sim/flow.html` locally. Select any numbered test to zoom, or select
+**More signals and display pins** to inspect the active-low masks. The file is self-contained.
+
+| Test | Time in ns | What to look for |
+| --- | ---: | --- |
+| 1 · RST | 0–160 | Reset leaves both FIFOs empty and the display blank. |
+| 2 · MAC | 160–320 | The first three AXI transfers carry 20, 38 and 52. |
+| 3 · OFF | 320–480 | The 8 × 8 product is ignored while enable is low. |
+| 4 · Display | 480–2160 | The fourth input adds 100. The display shows 20, 38, 52 and 152 in order. |
+| 5 · Fill | 2160–2340 | Both FIFO counts reach eight. |
+| 6 · Stall | 2340–2670 | TDATA stays at 162 while TVALID is high and TREADY is low. |
+| 7 · Go | 2670–2840 | FIFO 2 reads, AXI transfers, and the MAC accepts the held input on successive edges. |
+| 8 · CLR | 2840–3000 | Reset clears 18 outstanding words and blanks the display. |
+| 9 · Restart | 3000–3520 | The maximum unsigned operands produce 65025. |
+
+## Read the full system regression waveform
 
 The first four markers show the results from the original MAC example.
 The disabled 8 × 8 input produces no extra word.

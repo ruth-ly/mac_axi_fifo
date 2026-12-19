@@ -3,3 +3,4 @@
 *.vcd
 *.vvp
 *.fst
+__pycache__/
