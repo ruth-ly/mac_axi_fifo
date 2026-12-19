@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 386" width="1000" height="386" role="img" aria-labelledby="title desc">
+  <title id="title">Backpressure and recovery, 2650–2710 ns</title>
+  <desc id="desc">A display read frees space at 2675 ns. With TVALID and TREADY high, the next rising edge transfers 162 at 2685 ns. The MAC accepts 7 times 6 at 2695 ns, updating its sum from 170 to 212.</desc>
+  <!-- flow.vcd, 1 ps timescale. x = 200 + 12.6 * (time_ns - 2650). -->
+  <rect width="1000" height="386" rx="14" fill="#0c1525"/>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <g font-size="16" font-weight="600" text-anchor="middle">
+      <rect x="200" y="16" width="309" height="32" rx="6" fill="#3b2c22"/>
+      <text x="354" y="38" fill="#ffca78">Stalled · FIFO 2 full</text>
+      <rect x="515" y="16" width="120" height="32" rx="6" fill="#29264c"/>
+      <text x="575" y="38" fill="#c5baff">1 · Read</text>
+      <rect x="641" y="16" width="120" height="32" rx="6" fill="#0d3838"/>
+      <text x="701" y="38" fill="#83ecd1">2 · Transfer</text>
+      <rect x="767" y="16" width="189" height="32" rx="6" fill="#112f49"/>
+      <text x="861" y="38" fill="#8bdcff">3 · MAC accepts</text>
+    </g>
+    <path d="M200 59V340M263 59V340M326 59V340M389 59V340M452 59V340M578 59V340M704 59V340M830 59V340M893 59V340M956 59V340" stroke="#24344a"/>
+    <path d="M22 95H956M22 135H956M22 175H956M22 215H956M22 255H956M22 295H956" stroke="#1b2a3f"/>
+    <g font-family="Consolas,monospace" font-size="18" fill="#c9daee">
+      <text x="28" y="81">clk</text>
+      <text x="28" y="121" fill="#c5baff">fifo2_rd_en</text>
+      <text x="28" y="161" fill="#83ecd1">tvalid</text>
+      <text x="28" y="201" fill="#83ecd1">tready</text>
+      <text x="28" y="241" fill="#83ecd1">tdata</text>
+      <text x="28" y="281" fill="#8bdcff">ready</text>
+      <text x="28" y="321" fill="#8bdcff">acc</text>
+    </g>
+    <g fill="none" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M200 85h63V65h63V85h63V65h63V85h63V65h63V85h63V65h63V85h63V65h63V85h63V65h63V85" stroke="#95a7c2"/>
+      <path d="M200 125H389V105H515V125H956" stroke="#b5a3ff"/>
+      <path d="M200 145H956M200 205H515V185H641V205H956" stroke="#68e1bf"/>
+      <path d="M200 285H641V265H767V285H956" stroke="#71cafa"/>
+    </g>
+    <path d="M200 223H634L648 247H956V223H648L634 247H200" stroke="#68e1bf" fill="#113433" stroke-width="1.6"/>
+    <path d="M200 303H760L774 327H956V303H774L760 327H200" stroke="#71cafa" fill="#102b43" stroke-width="1.6"/>
+    <g text-anchor="middle" font-size="18" font-weight="600" fill="#f0f7ff">
+      <text x="417" y="241">162</text>
+      <text x="806" y="241">163</text>
+      <text x="483" y="321">170</text>
+      <text x="865" y="321">212</text>
+    </g>
+    <g stroke-dasharray="4 4" stroke-width="1.7">
+      <path d="M515 51V342" stroke="#b5a3ff"/>
+      <path d="M641 51V342" stroke="#68e1bf"/>
+      <path d="M767 51V342" stroke="#71cafa"/>
+    </g>
+    <g font-size="16" text-anchor="middle" fill="#a7b9ce">
+      <text x="28" y="365" text-anchor="start">Time (ns)</text>
+      <text x="200" y="365">2650</text>
+      <text x="515" y="365" fill="#c5baff">2675</text>
+      <text x="641" y="365" fill="#83ecd1">2685</text>
+      <text x="767" y="365" fill="#8bdcff">2695</text>
+      <text x="956" y="365">2710</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 216" width="1000" height="216" role="img" aria-labelledby="title desc">
+  <title id="title">MAC to decimal display over AXI4-Stream</title>
+  <desc id="desc">Unsigned inputs feed a multiply-accumulate unit. Its results move from FIFO 1 across the stream to FIFO 2. The decimal display shows 152. TREADY runs back from the slave to the master.</desc>
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1" fill="#243348"/>
+    </pattern>
+    <g id="fifo">
+      <rect x="-62" y="-33" width="124" height="66" rx="10" fill="#161f35" stroke="#596897"/>
+      <path d="M-49 -19v38m14 -38v38m14 -38v38m14 -38v38m14 -38v38m14 -38v38m14 -38v38m14 -38v38"
+            stroke="#364365" stroke-width="9" stroke-linecap="round"/>
+    </g>
+    <g id="arrow" fill="#6bdfce">
+      <path d="M0 -1.5h39v-5L50 0 39 6.5v-5H0z"/>
+    </g>
+    <path id="bar" d="M0 0l3 -3h15l3 3 -3 3H3z"/>
+  </defs>
+  <rect width="1000" height="216" rx="14" fill="#0c1525"/>
+  <rect width="1000" height="216" rx="14" fill="url(#grid)"/>
+  <g font-family="Segoe UI,Arial,sans-serif" text-anchor="middle">
+    <g fill="#edf5ff" font-size="21" font-weight="600">
+      <text x="94" y="42">MAC</text>
+      <text x="282" y="42">FIFO 1</text>
+      <text x="500" y="42">AXI4-Stream</text>
+      <text x="718" y="42">FIFO 2</text>
+      <text x="906" y="42">Display</text>
+    </g>
+    <g transform="translate(0 107)">
+      <rect x="36" y="-33" width="116" height="66" rx="10" fill="#102e40" stroke="#4389a3"/>
+      <text x="94" y="8" fill="#83d9fc" font-family="Consolas,monospace" font-weight="bold" font-size="24">Σ(a×b)</text>
+      <use href="#arrow" x="161"/>
+      <use href="#fifo" x="282"/>
+      <path d="M289 -19v38m14 -38v38m14 -38v38m14 -38v38" stroke="#ab9bf8" stroke-width="9" stroke-linecap="round"/>
+      <use href="#arrow" x="354"/>
+      <rect x="413" y="-46" width="174" height="92" rx="12" fill="#101f31" stroke="#375574"/>
+      <g font-size="15" font-family="Consolas,monospace" font-weight="bold">
+        <text x="500" y="-21" fill="#72ebd4">TDATA + TVALID</text>
+        <path fill="#72ebd4" d="M433 -12h124v-4l10 5.5 -10 5.5v-4H433z"/>
+        <path fill="#ffca78" d="M567 10H443V6l-10 5.5 10 5.5v-4h124z"/>
+        <text x="500" y="34" fill="#ffca78">TREADY</text>
+      </g>
+      <use href="#arrow" x="596"/>
+      <use href="#fifo" x="718"/>
+      <path d="M739 -19v38m14 -38v38m14 -38v38" stroke="#ab9bf8" stroke-width="9" stroke-linecap="round"/>
+      <use href="#arrow" x="789"/>
+      <rect x="848" y="-33" width="116" height="66" rx="10" fill="#0a262b" stroke="#39887e"/>
+      <g fill="#76f6c9" transform="translate(864 0)">
+        <path d="M15 -18l3 -3 3 3v14l-3 3 -3 -3zm0 22l3 -3 3 3v14l-3 3 -3 -3z"/>
+        <g transform="translate(32 0)">
+          <use href="#bar" y="-22"/><use href="#bar"/><use href="#bar" y="22"/>
+          <path d="M-3 -18l3 -3 3 3v14l-3 3 -3 -3zm21 22l3 -3 3 3v14l-3 3 -3 -3z"/>
+        </g>
+        <g transform="translate(64 0)">
+          <use href="#bar" y="-22"/><use href="#bar"/><use href="#bar" y="22"/>
+          <path d="M18 -18l3 -3 3 3v14l-3 3 -3 -3zm-21 22l3 -3 3 3v14l-3 3 -3 -3z"/>
+        </g>
+      </g>
+    </g>
+    <g fill="#b6c8e0" font-size="17">
+      <text x="94" y="187">8-bit operands</text>
+      <text x="282" y="187">8 × 32 bits</text>
+      <text x="500" y="187">Master to slave</text>
+      <text x="718" y="187">8 × 32 bits</text>
+      <text x="906" y="187">Decimal digits</text>
+    </g>
+  </g>
+</svg>
