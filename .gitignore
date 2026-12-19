@@ -1,0 +1,5 @@
+# Generated simulation files
+/sim/
+*.vcd
+*.vvp
+*.fst

@@ -1,0 +1,40 @@
+[timestart] 0
+[size] 1250 710
+*-15.200000 72000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[sst_width] 165
+[signals_width] 240
+@28
+mac_fifo_top_tb.clk
+mac_fifo_top_tb.rst
+@200
+-MAC
+@28
+mac_fifo_top_tb.en
+mac_fifo_top_tb.ready
+mac_fifo_top_tb.dut.mac_en
+@24
+mac_fifo_top_tb.a[7:0]
+mac_fifo_top_tb.b[7:0]
+mac_fifo_top_tb.dut.u_mac.product[15:0]
+mac_fifo_top_tb.dut.acc[31:0]
+mac_fifo_top_tb.expected_acc[31:0]
+@200
+-FIFO write
+@28
+mac_fifo_top_tb.dut.result_valid
+mac_fifo_top_tb.dut.u_fifo.wr_valid
+@24
+mac_fifo_top_tb.dut.u_fifo.wr_data[31:0]
+mac_fifo_top_tb.dut.u_fifo.wr_ptr[2:0]
+mac_fifo_top_tb.dut.u_fifo.count[3:0]
+@28
+mac_fifo_top_tb.full
+@200
+-FIFO read
+@28
+mac_fifo_top_tb.empty
+mac_fifo_top_tb.rd_en
+mac_fifo_top_tb.dut.u_fifo.rd_valid
+@24
+mac_fifo_top_tb.rd_data[31:0]
+mac_fifo_top_tb.dut.u_fifo.rd_ptr[2:0]

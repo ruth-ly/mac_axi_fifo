@@ -1,0 +1,47 @@
+[timestart] 0
+[size] 1330 700
+*-19.000000 475000 365000 845000 1325000 1805000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[markername] A20
+[markername] B38
+[markername] C52
+[markername] D152
+[sst_width] 155
+[signals_width] 225
+@200
+-Display
+@28
+system_top_tb.dut.display_update
+@24
+[color] 3
+system_top_tb.dut.display_value[31:0]
+@200
+-FIFO 2
+@28
+system_top_tb.dut.fifo2_rd_en
+system_top_tb.dut.fifo2_empty
+system_top_tb.dut.fifo2_full
+@24
+[color] 5
+system_top_tb.dut.u_fifo2.count[3:0]
+system_top_tb.dut.fifo2_rd_data[31:0]
+@200
+-AXI4-Stream
+@28
+system_top_tb.dut.tvalid
+system_top_tb.dut.tready
+@24
+[color] 3
+system_top_tb.dut.tdata[31:0]
+@200
+-MAC and FIFO 1
+@28
+system_top_tb.clk
+system_top_tb.rst
+system_top_tb.en
+system_top_tb.ready
+@24
+system_top_tb.a[7:0]
+system_top_tb.b[7:0]
+system_top_tb.dut.u_source.acc[31:0]
+[color] 5
+system_top_tb.dut.u_source.u_fifo.count[3:0]

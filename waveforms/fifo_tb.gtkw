@@ -1,0 +1,24 @@
+[size] 1200 650
+[timestart] 0
+*-15.000000 62000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[sst_width] 170
+[signals_width] 265
+@28
+fifo_tb.clk
+fifo_tb.rst
+fifo_tb.wr_en
+fifo_tb.dut.wr_valid
+@24
+fifo_tb.wr_data[31:0]
+@28
+fifo_tb.rd_en
+fifo_tb.dut.rd_valid
+@24
+fifo_tb.rd_data[31:0]
+@28
+fifo_tb.empty
+fifo_tb.full
+@24
+fifo_tb.dut.count[3:0]
+fifo_tb.dut.wr_ptr[2:0]
+fifo_tb.dut.rd_ptr[2:0]

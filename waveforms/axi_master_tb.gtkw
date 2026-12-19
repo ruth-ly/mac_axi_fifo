@@ -1,0 +1,35 @@
+[timestart] 0
+[size] 1330 640
+*-15.300000 112000 115000 125000 135000 145000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[sst_width] 150
+[signals_width] 215
+@28
+axi_master_tb.clk
+axi_master_tb.rst
+@200
+-AXI4-Stream
+@28
+axi_master_tb.tvalid
+axi_master_tb.tready
+@24
+[color] 3
+axi_master_tb.tdata[31:0]
+@200
+-FIFO 1
+@28
+[color] 3
+axi_master_tb.fifo_rd_en
+axi_master_tb.fifo_empty
+axi_master_tb.full
+@24
+[color] 5
+axi_master_tb.producer.u_fifo.count[3:0]
+@200
+-MAC
+@28
+axi_master_tb.en
+@24
+axi_master_tb.a[7:0]
+axi_master_tb.b[7:0]
+[color] 3
+axi_master_tb.producer.acc[31:0]

@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module fifo (
     input logic clk,
     input logic rst,
@@ -56,8 +58,7 @@ always_ff @(posedge clk) begin
 
         // 9. Update occupancy counter
         case({wr_valid, rd_valid})
-        
-            2'b10 : count <= count + 1'b1 ; 
+            2'b10 : count <= count + 1'b1 ;
             2'b01 : count <= count - 1'b1 ;
             default : count <= count ;
 
@@ -67,4 +68,4 @@ always_ff @(posedge clk) begin
 
 end
 
-endmodule   
+endmodule

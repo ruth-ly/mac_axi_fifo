@@ -1,0 +1,38 @@
+[timestart] 0
+[size] 1330 640
+*-16.000000 210000 175000 225000 235000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[markername] AFull
+[markername] BRead
+[markername] CWrite
+[sst_width] 150
+[signals_width] 240
+@28
+axi_slave_tb.clk
+axi_slave_tb.rst
+@200
+-AXI4-Stream
+@28
+axi_slave_tb.tvalid
+axi_slave_tb.tready
+@24
+[color] 3
+axi_slave_tb.tdata[31:0]
+@200
+-FIFO 2 write
+@28
+axi_slave_tb.fifo_wr_en
+@24
+[color] 3
+axi_slave_tb.fifo_wr_data[31:0]
+[color] 5
+axi_slave_tb.fifo2.count[3:0]
+@28
+axi_slave_tb.fifo_full
+@200
+-FIFO 2 read
+@28
+axi_slave_tb.rd_en
+axi_slave_tb.fifo_empty
+@24
+[color] 3
+axi_slave_tb.rd_data[31:0]

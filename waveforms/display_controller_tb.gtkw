@@ -1,0 +1,35 @@
+[timestart] 0
+[size] 1330 640
+*-17.500000 345000 15000 335000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[markername] ARead
+[markername] BDisplay
+[sst_width] 160
+[signals_width] 245
+@28
+display_controller_tb.clk
+display_controller_tb.rst
+@200
+-FIFO 2
+@28
+display_controller_tb.fifo_empty
+display_controller_tb.fifo_rd_en
+@24
+display_controller_tb.fifo_data[31:0]
+@200
+-Decimal conversion
+@24
+display_controller_tb.dut.bits_left[5:0]
+@28
+display_controller_tb.display_update
+@24
+[color] 3
+display_controller_tb.display_value[31:0]
+@200
+-Digit scan
+@24
+display_controller_tb.dut.digit[2:0]
+@28
+display_controller_tb.dut.overflow
+display_controller_tb.digit_en[7:0]
+[color] 5
+display_controller_tb.seg[7:0]
